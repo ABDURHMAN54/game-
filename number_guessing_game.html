@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة تخمين الرقم</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-size: 1.1em;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        #result {
+            margin-top: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>لعبة تخمين الرقم</h1>
+    <p>فكر في رقم صحيح، وسأحاول معرفته باستخدام عمليات رياضية.</p>
+    <div class="game-container">
+        <div id="question-container">
+            <div class="question" id="q1">
+                <label>ما هو رقمك + 5؟</label>
+                <input type="text" id="y1" required>
+                <button onclick="nextQuestion(1)">التالي</button>
+            </div>
+            <div class="question" id="q2" style="display: none;">
+                <label>ما هو رقمك * 2؟</label>
+                <input type="text" id="y2" required>
+                <button onclick="nextQuestion(2)">التالي</button>
+            </div>
+            <div class="question" id="q3" style="display: none;">
+                <label>ما هو رقمك + 10؟</label>
+                <input type="text" id="y3" required>
+                <button onclick="nextQuestion(3)">التالي</button>
+            </div>
+            <div class="question" id="q4" style="display: none;">
+                <label>ما هو رقمك * 3؟</label>
+                <input type="text" id="y4" required>
+                <button onclick="nextQuestion(4)">التالي</button>
+            </div>
+            <div class="question" id="q5" style="display: none;">
+                <label>ما هو رقمك - 7؟</label>
+                <input type="text" id="y5" required>
+                <button onclick="guessNumber()">تخمين الرقم</button>
+            </div>
+        </div>
+        <div id="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        function nextQuestion(current) {
+            const currentInput = document.getElementById('y' + current).value;
+            if (!currentInput) {
+                alert('يرجى إدخال الإجابة قبل المتابعة.');
+                return;
+            }
+            document.getElementById('q' + current).style.display = 'none';
+            document.getElementById('q' + (current + 1)).style.display = 'block';
+        }
+
+        function guessNumber() {
+            const y1Input = document.getElementById('y1').value;
+            const y2Input = document.getElementById('y2').value;
+            const y3Input = document.getElementById('y3').value;
+            const y4Input = document.getElementById('y4').value;
+            const y5Input = document.getElementById('y5').value;
+
+            if (!y1Input || !y2Input || !y3Input || !y4Input || !y5Input) {
+                document.getElementById('result').innerText = 'يرجى إدخال جميع الأرقام.';
+                return;
+            }
+
+            try {
+                const y1 = BigInt(y1Input);
+                const y2 = BigInt(y2Input);
+                const y3 = BigInt(y3Input);
+                const y4 = BigInt(y4Input);
+                const y5 = BigInt(y5Input);
+
+                if (y2 % 2n !== 0n || y4 % 3n !== 0n) {
+                    document.getElementById('result').innerText = 'بعض الإجابات لا تتطابق مع العمليات. ربما أخطأت في الحساب.';
+                    return;
+                }
+
+                const x = y2 / 2n;
+
+                if (x + 5n === y1 && x + 10n === y3 && x * 3n === y4 && x - 7n === y5) {
+                    document.getElementById('question-container').style.display = 'none';
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('result').innerHTML = `رقمك هو ${x}! 🎉<br><button onclick="playAgain()">العب مرة أخرى</button>`;
+                } else {
+                    document.getElementById('question-container').style.display = 'none';
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('result').innerHTML = 'الإجابات لا تتطابق. ربما أخطأت في الحساب أو الرقم ليس صحيحاً.<br><button onclick="playAgain()">العب مرة أخرى</button>';
+                }
+            } catch (e) {
+                document.getElementById('result').innerText = 'يرجى إدخال أرقام صحيحة.';
+            }
+        }
+
+        function playAgain() {
+            // Clear all inputs
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById('y' + i).value = '';
+            }
+            // Hide result and show first question
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('question-container').style.display = 'block';
+            // Show first question and hide others
+            document.getElementById('q1').style.display = 'block';
+            for (let i = 2; i <= 5; i++) {
+                document.getElementById('q' + i).style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
